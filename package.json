@@ -1,0 +1,22 @@
+{
+  "name": "collabx",
+  "private": true,
+  "packageManager": "pnpm@9.15.9",
+  "version": "0.1.0",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "test": "npm run test --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present",
+    "build:server": "pnpm --filter @collabx/database db:generate && pnpm --filter @collabx/crdt build && pnpm --filter @collabx/database build && pnpm --filter @collabx/protocol build && pnpm --filter @collabx/server build",
+    "build:web": "pnpm --filter @collabx/crdt build && pnpm --filter @collabx/protocol build && pnpm --filter @collabx/web build",
+    "db:generate": "npm run db:generate --workspace=packages/database",
+    "db:migrate": "npm run db:migrate --workspace=packages/database",
+    "db:deploy": "npm run db:deploy --workspace=packages/database"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.4"
+  }
+}
