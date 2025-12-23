@@ -1,0 +1,45 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+  moduleFormat = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Document {
+  id        String   @id
+  latestSeq Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Operation {
+  id          BigInt   @id @default(autoincrement())
+  docId       String
+  seq         Int
+  opId        String
+  type        String
+  originId    String?
+  value       String?
+  attrs       Json?
+  targetId    String?
+  mark        String?
+  formatValue Boolean?
+  createdAt   DateTime @default(now())
+
+  @@unique([docId, opId])
+  @@index([docId, seq])
+}
+
+model Snapshot {
+  id        String   @id @default(cuid())
+  docId     String
+  atSeq     Int
+  state     Json
+  createdAt DateTime @default(now())
+
+  @@index([docId, atSeq])
+}
