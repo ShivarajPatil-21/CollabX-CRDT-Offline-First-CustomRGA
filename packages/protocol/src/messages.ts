@@ -80,6 +80,8 @@ export const ackMessageSchema = z.object({
   docId,
   seq,
   opIds: z.array(opIdSchema),
+  // Targets of the acknowledged deletes.
+  deletedIds: z.array(opIdSchema).optional(),
 });
 
 export const broadcastOpMessageSchema = z.object({

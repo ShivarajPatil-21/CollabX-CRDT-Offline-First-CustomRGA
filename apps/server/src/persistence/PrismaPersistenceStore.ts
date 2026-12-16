@@ -75,7 +75,8 @@ function toRow(docId: string, seq: number, op: Op) {
 }
 
 function fromRow(row: OperationRow): Op {
-  const id = opIdFromString(row.opId);
+  // Delete rows written before the "delete:" prefix hold the bare target ID.
+  const id = opIdFromString(row.opId.replace(/^delete:/, ""));
 
   if (row.type === "insert") {
     return {

@@ -58,7 +58,7 @@ Malformed JSON or server messages that fail shared protocol validation are silen
 
 An `error` message only updates the displayed error text. In particular, `PERSIST_FAILED` does not trigger an immediate resend; the outbox stays pending until a subsequent catch-up response causes a flush. `SEQ_ALLOC_FAILED` also leaves the outbox pending. The client does not close the socket or schedule recovery in either case (`src/lib/documentClient.ts`).
 
-The cursor, document snapshot, and outbox are stored in separate asynchronous operations without a transaction covering them. A `sync`/`snapshot` can advance the cursor before replayed outbox edits are acknowledged; an out-of-order `ack` can move it backwards. The browser does not persist a `broadcast-op` until a later sync/snapshot/ack causes a document write. These behaviors make local restart and offline recovery best-effort. The operation-key collision for deletes and the server's ordering limits are specified in [SYSTEM.md](../../SYSTEM.md#consistency-and-failure-boundaries).
+The cursor, document snapshot, and outbox are stored in separate asynchronous operations without a transaction covering them. A `sync`/`snapshot` can advance the cursor before replayed outbox edits are acknowledged; an out-of-order `ack` can move it backwards. The browser does not persist a `broadcast-op` until a later sync/snapshot/ack causes a document write. These behaviors make local restart and offline recovery best-effort. The server's ordering limits are specified in [SYSTEM.md](../../SYSTEM.md#consistency-and-failure-boundaries).
 
 ## Configuration and development
 

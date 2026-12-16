@@ -8,7 +8,7 @@
 FROM node:22-alpine AS build
 WORKDIR /app
 
-RUN npm install -g pnpm@12.6.0
+RUN npm install -g pnpm@9.15.9
 
 # Copy workspace config and lockfile first for layer caching
 COPY pnpm-workspace.yaml pnpm-lock.yaml package.json tsconfig.base.json ./

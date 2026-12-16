@@ -299,7 +299,8 @@ export class RoomManager {
         type: "ack",
         docId,
         seq,
-        opIds: ops.map(opIdOf),
+        opIds: ops.filter((op) => op.type !== "delete").map(opIdOf),
+        deletedIds: ops.filter((op) => op.type === "delete").map(opIdOf),
       });
     } catch (err) {
       logger.error("failed to persist operation", {

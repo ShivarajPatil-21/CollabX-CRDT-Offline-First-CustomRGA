@@ -69,6 +69,26 @@ describe.skipIf(!postgresAvailable)(
       await store.close();
     });
 
+    test("keeps a delete alongside the insert it targets", async () => {
+      const store = new PrismaPersistenceStore(DATABASE_URL);
+
+      const docId = `test-doc-${Date.now()}-f`;
+      const insert = insertOp(1, "alice", "h");
+      const remove: Op = { type: "delete", targetId: { counter: 1, replicaId: "alice" } };
+
+      await store.appendOps(docId, 1, [insert]);
+      await store.appendOps(docId, 2, [remove]);
+      await store.appendOps(docId, 2, [remove]);
+
+      const loaded = await store.load(docId);
+      expect(loaded.ops).toEqual([
+        { seq: 1, ops: [insert] },
+        { seq: 2, ops: [remove] },
+      ]);
+
+      await store.close();
+    });
+
     test("writeSnapshot compacts prior ops in real Postgres", async () => {
       const store = new PrismaPersistenceStore(DATABASE_URL);
 

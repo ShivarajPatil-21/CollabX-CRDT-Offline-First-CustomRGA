@@ -26,6 +26,10 @@ export function opIdOf(op: Op): OpId {
   return op.type === "delete" ? op.targetId : op.id;
 }
 
+// A delete has no ID of its own, so its key is prefixed to keep it apart from
+// the insert it targets.
 export function opIdKeyOf(op: Op): string {
-  return opIdToString(opIdOf(op));
+  const id = opIdToString(opIdOf(op));
+
+  return op.type === "delete" ? `delete:${id}` : id;
 }

@@ -105,7 +105,15 @@ export class DocumentClient {
 
     this.lastAckedSeq = documentRecord?.lastAckedSeq ?? 0;
 
-    for (const record of outboxRecords) {
+    for (const stored of outboxRecords) {
+      const record = { ...stored, opId: opIdKeyOf(stored.op) };
+
+      // Move entries saved under an older key format, so an ack can find them.
+      if (record.opId !== stored.opId) {
+        void addToOutbox(record);
+        void removeFromOutbox(this.docId, stored.opId);
+      }
+
       this.outbox.set(record.opId, record);
 
       this.rga.apply(record.op);
@@ -256,9 +264,14 @@ export class DocumentClient {
 
       case "ack": {
 
-        for (const opId of message.opIds) {
-          const key = opIdToString(opId);
+        const keys = [
+          ...message.opIds.map(opIdToString),
+          ...(message.deletedIds ?? []).map((targetId) =>
+            opIdKeyOf({ type: "delete", targetId }),
+          ),
+        ];
 
+        for (const key of keys) {
           this.outbox.delete(key);
           void removeFromOutbox(this.docId, key);
         }

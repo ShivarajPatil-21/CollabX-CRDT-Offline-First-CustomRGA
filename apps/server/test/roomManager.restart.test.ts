@@ -143,4 +143,44 @@ describe("RoomManager survives a restart", () => {
 
     await after.close();
   });
+
+  test("a deleted character stays deleted", async () => {
+    const persistenceStore = new InMemoryPersistenceStore();
+
+    const seqCounter = new InMemorySeqCounter();
+
+    const options = () => ({
+      pubSubBus: new InMemoryPubSubBus(),
+      presenceStore: new InMemoryPresenceStore(),
+      seqAllocator: new InMemorySeqAllocator(seqCounter),
+      persistenceStore,
+      sweepIntervalMs: 60_000,
+      idleTimeoutMs: 60_000,
+    });
+
+    const before = new RoomManager(options());
+    const alice = fakeSocket();
+    const id = { counter: 1, replicaId: "alice" };
+
+    await before.join("doc-1", "alice", alice.socket);
+    await before.applyClientOp("doc-1", "alice", [
+      { type: "insert", id, originId: null, value: "h" },
+    ]);
+    await before.applyClientOp("doc-1", "alice", [
+      { type: "delete", targetId: id },
+    ]);
+    await before.close();
+
+    const after = new RoomManager(options());
+    const room = await after.getOrCreateRoom("doc-1");
+
+    expect(room.snapshot().map((n) => n.tombstone)).toEqual([true]);
+    expect(JSON.parse(alice.sent.at(-1)!)).toMatchObject({
+      type: "ack",
+      opIds: [],
+      deletedIds: [id],
+    });
+
+    await after.close();
+  });
 });

@@ -1,32 +1,40 @@
 # CollabX
 
-CollabX is a browser-based collaborative text editor. Each browser maintains a local sequence CRDT and sends operations over WebSocket. The server maintains active document rooms, uses Redis for sequence allocation, presence, and cross-instance fan-out, and stores operations and snapshots in PostgreSQL. The repository contains a Next.js frontend, an Express/`ws` server, and shared CRDT, protocol, database, and UI packages.
+A collaborative text editor that runs in the browser. Open the same document link in two tabs to type together, see each other's cursors, and keep writing if the connection drops.
 
-The editor supports text insertion and deletion, four boolean formatting marks exposed by the toolbar, remote cursor and selection display, and editing during a disconnection. The client queues operations locally and resends them after reconnecting. **The implementation does not guarantee lossless offline recovery or globally ordered delivery**; [SYSTEM.md](SYSTEM.md) specifies the actual consistency and failure boundaries.
+## Features
 
-## Architecture at a glance
+- Headings, bold, italic, underline, colours, highlights, lists, checklists, quotes, code blocks and links
+- Live cursors and selections
+- Offline editing: changes are queued and sent when you reconnect (try the "Simulate offline" button)
+- Find, and export to `.txt`, `.md` or `.html`
 
-| Part | Role | Entry point |
-| --- | --- | --- |
-| [`apps/web`](apps/web/README.md) | Next.js pages, Quill editor, local RGA, IndexedDB state, WebSocket client | `src/app/page.tsx`, `src/app/doc/[slug]/page.tsx` |
-| [`apps/server`](apps/server/README.md) | HTTP and WebSocket endpoints, active rooms, coordination and persistence adapters | `src/index.ts`, `api/ws.ts` |
-| [`packages/crdt`](packages/crdt/README.md) | Operation model, merge behavior, and snapshot representation | `src/rga.ts` |
-| [`packages/protocol`](packages/protocol/README.md) | Zod schemas for client and server messages | `src/messages.ts` |
-| [`packages/database`](packages/database/README.md) | Prisma schema, migrations, and PostgreSQL client | `prisma/schema.prisma` |
-| [`packages/ui`](packages/ui/README.md) | Reusable UI primitive and class helper; not currently imported by web source | `src/components/button.tsx` |
+There are no accounts: anyone with a document's link can edit it. Offline sync has [known gaps](SYSTEM.md#consistency-and-failure-boundaries), so don't trust it with anything you can't afford to lose.
 
-The homepage generates an eight-character UUID prefix for a new route or opens a supplied slug. The route slug is the document ID. Navigating to a route does not reserve a document or establish ownership; a database `Document` row appears when an operation is persisted. There is no login or document access control in the current application. Sources: `apps/web/src/app/page.tsx`, `apps/server/src/persistence/PrismaPersistenceStore.ts`.
+## How it's built
 
-## Local development
+- **Web:** Next.js with the Quill editor
+- **Server:** Express with `ws`
+- **Merging:** a custom sequence CRDT (RGA)
+- **Storage:** Postgres for edits and snapshots; Redis for ordering, presence and passing edits between servers
 
-Use a Node installation capable of running the declared workspace dependencies; the container build uses Node 22. The root `package.json` declares pnpm 9.15.9. Docker Compose supplies local PostgreSQL 16 and Redis 7. The applications run separately. From the repository root:
+## Run it locally
+
+You need Node 22, pnpm 9 and Docker.
 
 ```sh
 pnpm install
-docker compose up -d
+docker compose up -d   # Postgres and Redis
 ```
 
-Supply `DATABASE_URL` and `REDIS_URL` from `.env.example` to the **server process**, generate the Prisma client, apply the checked-in migrations, and build the shared packages before starting development servers:
+The server doesn't read `.env`, so set the variables in your shell:
+
+```sh
+export DATABASE_URL=postgresql://postgres:postgres@localhost:5432/collabx
+export REDIS_URL=redis://localhost:6379
+```
+
+First time only, create the tables and build the shared packages:
 
 ```sh
 pnpm --filter @collabx/database db:generate
@@ -34,17 +42,37 @@ pnpm --filter @collabx/database db:deploy
 pnpm --filter @collabx/crdt build
 pnpm --filter @collabx/database build
 pnpm --filter @collabx/protocol build
-pnpm --filter @collabx/server dev
 ```
 
-In another terminal, start `pnpm --filter @collabx/web dev`, then open the same `/doc/<slug>` in two browser sessions. The server defaults to port 8080; the web client defaults to `ws://localhost:8080`. Prisma CLI configuration reads the root `.env`, but the server entry point does **not** load it; export or inject the variables into the process. Details and other deployment entry points are in [DEPLOYMENT.md](DEPLOYMENT.md).
+Then start the server and the web app in separate terminals:
 
-## Documentation and verification
+```sh
+pnpm --filter @collabx/server dev   # port 8080
+pnpm --filter @collabx/web dev      # http://localhost:3000
+```
 
-- [SYSTEM.md](SYSTEM.md) is the canonical reference for data semantics, protocol, distributed coordination, guarantees, and failure modes.
-- [DEPLOYMENT.md](DEPLOYMENT.md) covers runtime topology, configuration, migrations, operational checks, and troubleshooting.
-- [apps/web/README.md](apps/web/README.md) covers frontend lifecycle, local state, synchronization, and development.
-- [apps/server/README.md](apps/server/README.md) covers server composition, WebSocket lifecycle, adapters, room management, and local testing.
-- Package references: [CRDT](packages/crdt/README.md), [protocol](packages/protocol/README.md), [database](packages/database/README.md), and [UI](packages/ui/README.md).
+The web app connects to `ws://localhost:8080` unless you set `NEXT_PUBLIC_WS_URL`.
 
-`npm test` invokes workspace test scripts. The CRDT, protocol, and server suites can run independently; Redis/PostgreSQL integration tests skip when their services are unreachable. The current web Vitest include pattern misses its existing test file, so the root command ends with “No test files found” in that workspace. See [test coverage and gaps](SYSTEM.md#test-evidence-and-gaps). The benchmark scripts under `apps/server/scripts` report measurements, not service-level guarantees.
+## Folders
+
+| Folder | Contents |
+| --- | --- |
+| [`apps/web`](apps/web/README.md) | Pages, editor, browser sync client |
+| [`apps/server`](apps/server/README.md) | WebSocket server, rooms, persistence |
+| [`packages/crdt`](packages/crdt/README.md) | The RGA |
+| [`packages/protocol`](packages/protocol/README.md) | Message schemas |
+| [`packages/database`](packages/database/README.md) | Database schema and migrations |
+| [`packages/ui`](packages/ui/README.md) | A button component (not used yet) |
+
+## Tests
+
+```sh
+npm test
+```
+
+The Postgres and Redis tests are skipped if those services aren't running.
+
+## More
+
+- [SYSTEM.md](SYSTEM.md): how syncing works and where it can fail
+- [DEPLOYMENT.md](DEPLOYMENT.md): configuration and deployment

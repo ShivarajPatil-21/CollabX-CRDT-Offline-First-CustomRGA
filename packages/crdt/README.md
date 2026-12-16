@@ -1,6 +1,6 @@
 # `@collabx/crdt`
 
-This package owns the replicated document model: operation IDs, insert/delete/format operations, the in-memory sequence, and its snapshot representation. It has no database, network, or browser-storage dependency. The browser applies local and received operations through `Rga`; the server uses the same implementation for active rooms and snapshot hydration. See [SYSTEM.md](../../SYSTEM.md#document-semantics) for the distributed consequences of these rules.
+This package owns the replicated document model: operation IDs, insert/delete/format operations, the in-memory sequence, and its snapshot representation. It has no database, network, or browser-storage dependency. The browser applies local and received operations through `Rga`; the server uses the same implementation for active rooms and snapshot hydration. See [SYSTEM.md](../../SYSTEM.md#document-model) for the distributed consequences of these rules.
 
 ## Public surface
 
@@ -28,7 +28,7 @@ The implementation assumes IDs identify distinct logical inserts and format deci
 
 `opIdToString` uses a `counter@replicaId` representation; `opIdFromString` splits at the **last** `@` and does not validate malformed input. A replica ID containing `@` can therefore make the reconstructed counter invalid. The protocol schema only requires a nonempty replica-ID string; it does not exclude `@` (`src/opId.ts`, `packages/protocol/src/op.ts`). This matters for persistence because the server stores operation IDs and references in serialized form.
 
-`opIdOf`/`opIdKeyOf` use an insert or format operation's own ID, but a delete's **target** ID. Therefore a delete and the insert it removes share a key. This is acceptable for addressing the node in `Rga`, but it is not a unique event key for the browser outbox or the server's `(docId, opId)` persistence constraint. The resulting replay limitation is documented in [SYSTEM.md](../../SYSTEM.md#catch-up-persistence-and-snapshots); it is not repaired in this package.
+`opIdOf` returns an insert or format operation's own ID, but a delete's **target** ID. `opIdKeyOf` prefixes a delete's key with `delete:`, so it can be used as a unique event key by the browser outbox and the server's `(docId, opId)` constraint.
 
 ## Snapshot and performance properties
 

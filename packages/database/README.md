@@ -1,6 +1,6 @@
 # `@collabx/database`
 
-This package owns CollabX's PostgreSQL schema, checked-in Prisma migrations, Prisma client generation, and a small client factory. It does **not** implement document loading, operation serialization, snapshots, or retry policy; those belong to `apps/server/src/persistence/PrismaPersistenceStore.ts`. The server is its runtime consumer. The browser does not connect to PostgreSQL. See the [server README](../../apps/server/README.md#persistence-snapshots-and-room-lifecycle) for the adapter's behavior and [DEPLOYMENT.md](../../DEPLOYMENT.md#build-and-migration-sequence) for rollout order.
+This package owns CollabX's PostgreSQL schema, checked-in Prisma migrations, Prisma client generation, and a small client factory. It does **not** implement document loading, operation serialization, snapshots, or retry policy; those belong to `apps/server/src/persistence/PrismaPersistenceStore.ts`. The server is its runtime consumer. The browser does not connect to PostgreSQL. See the [server README](../../apps/server/README.md#persistence-snapshots-and-room-lifecycle) for the adapter's behavior and [DEPLOYMENT.md](../../DEPLOYMENT.md#deploy) for rollout order.
 
 ## Public surface and generated boundary
 
@@ -18,7 +18,7 @@ The generator in `prisma/schema.prisma` outputs an ESM client under `generated/p
 
 The schema declares no foreign keys from `Operation` or `Snapshot` to `Document`, no uniqueness constraint on snapshot sequence, and no database check constraint tying an operation type to its nullable payload fields (`prisma/schema.prisma`). The database can store rows that the server adapter would not normally produce. `seq`, `latestSeq`, and `atSeq` are Prisma `Int`/PostgreSQL integer fields; the Redis sequence allocator has no guard against exceeding that storage range. These constraints are storage facts, not a distributed ordering guarantee.
 
-The first migration creates all three tables and their indexes; the second adds `targetId`, `mark`, and `formatValue` to `Operation` (`prisma/migrations/`). The server adapter uses those fields for formatting, while it stores a delete's target as `opId` rather than `targetId`. The unique operation key therefore collides with the insert that created the deleted node. That behavior is determined by server serialization and the shared CRDT's `opIdOf`, not by a special database rule; see [SYSTEM.md](../../SYSTEM.md#catch-up-persistence-and-snapshots).
+The first migration creates all three tables and their indexes; the second adds `targetId`, `mark`, and `formatValue` to `Operation` (`prisma/migrations/`). The server adapter uses those fields for formatting, while it stores a delete's target in `opId`, prefixed with `delete:` so it does not collide with the insert that created the node. That behavior is determined by server serialization and the shared CRDT's `opIdKeyOf`, not by a special database rule; see [SYSTEM.md](../../SYSTEM.md#catch-up-persistence-and-snapshots).
 
 ## Persistence semantics in the consuming server
 

@@ -14,7 +14,7 @@ This package defines the JSON message shapes exchanged over CollabX's WebSocket 
 | Client `leave` | `docId`. |
 | Server `sync` / `broadcast-op` | `docId`, nonnegative integer `seq`, and operation array. No array-size bound is declared for these server messages. |
 | Server `snapshot` | `docId`, `seq`, and an array of snapshot nodes. The array and snapshot node value have no declared maximum length. |
-| Server `ack` | `docId`, `seq`, and an array of operation IDs. |
+| Server `ack` | `docId`, `seq`, `opIds` (inserts and formats), and optional `deletedIds` (delete targets). |
 | Server presence / error | Presence update includes `replicaId` and optional awareness fields; presence leave includes `replicaId`; error includes arbitrary code/message strings. |
 
 Operation IDs require a nonnegative integer counter and a nonempty replica-ID string; the ID's replica string has no maximum length or character restriction in `opIdSchema`. An insert requires its ID, nullable origin, and a string value of at most 4,000 characters; optional attributes are a map whose values must be `true`. A delete requires a target ID. A format operation requires its own ID, target ID, a nonempty mark name of at most 100 characters, and value `true` or `null`. Snapshot nodes require ID, nullable origin, nullable value, and tombstone flag; attributes and per-mark clocks are optional (`src/{op,rgaSnapshot}.ts`).
