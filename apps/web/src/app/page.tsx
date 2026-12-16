@@ -7,7 +7,9 @@ import { MotionConfig } from "framer-motion";
 import { LandingNav } from "@/components/landing/navbar";
 import { Hero } from "@/components/landing/hero";
 import { LiveDemo } from "@/components/landing/live-demo";
-import { HowItWorks } from "@/components/landing/how-it-works";
+import { Why } from "@/components/landing/why";
+import { GettingStarted } from "@/components/landing/getting-started";
+import { Logic } from "@/components/landing/logic";
 import { Features } from "@/components/landing/features";
 import { Faqs } from "@/components/landing/faqs";
 import { CallToAction, Footer } from "@/components/landing/footer";
@@ -42,7 +44,9 @@ export default function HomePage() {
             onJoin={joinExisting}
           />
           <LiveDemo />
-          <HowItWorks />
+          <Why />
+          <GettingStarted />
+          <Logic />
           <Features />
           <Faqs />
           <CallToAction onCreateNew={createNew} />

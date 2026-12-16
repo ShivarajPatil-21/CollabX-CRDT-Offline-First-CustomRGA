@@ -1,5 +1,12 @@
 import type { LucideIcon } from "lucide-react";
-import { Database, GitMerge, MousePointer2, WifiOff } from "lucide-react";
+import {
+  Database,
+  Download,
+  GitMerge,
+  MousePointer2,
+  PenLine,
+  WifiOff,
+} from "lucide-react";
 
 export const REPO_URL =
   "https://github.com/ShivarajPatil-21/CRBT-Offline-First-CustomRGA";
@@ -7,10 +14,12 @@ export const REPO_URL =
 export const CONTACT_EMAIL = "patilshivaraj65@gmail.com";
 
 export const SECTIONS = [
-  { id: "demo", label: "Playground" },
-  { id: "how", label: "Under the hood" },
-  { id: "features", label: "What you get" },
-  { id: "faq", label: "Answers" },
+  { id: "demo", label: "Live test" },
+  { id: "why", label: "Why CollabX" },
+  { id: "start", label: "Getting started" },
+  { id: "logic", label: "Logic" },
+  { id: "features", label: "Features" },
+  { id: "faq", label: "Questions" },
 ];
 
 export type Feature = {
@@ -43,6 +52,18 @@ export const features: Feature[] = [
     description:
       "Your browser keeps a copy in IndexedDB. The server stores operations and snapshots in PostgreSQL.",
     icon: Database,
+  },
+  {
+    title: "A full editor",
+    description:
+      "Headings, lists, checklists, quotes, code, links and colour, plus find in document.",
+    icon: PenLine,
+  },
+  {
+    title: "Take it with you",
+    description:
+      "Export to plain text, Markdown or HTML at any time, even without a connection.",
+    icon: Download,
   },
 ];
 

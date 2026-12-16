@@ -55,10 +55,28 @@ export function LandingNav({ onCreateNew }: { onCreateNew: () => void }) {
             </button>
           </div>
         </div>
+
+        <nav aria-label="On this page" className="px-4">
+          <ul className="mx-auto flex max-w-4xl flex-wrap justify-center gap-2 border-t border-line/60 pt-4">
+            {SECTIONS.map(({ id, label }, index) => (
+              <li key={id}>
+                <a
+                  href={`#${id}`}
+                  className="group inline-flex items-baseline gap-2 rounded-lg border border-line bg-panel/60 px-3 py-1.5 text-sm transition hover:-translate-y-0.5 hover:border-mint"
+                >
+                  <span className="font-mono text-[10px] text-iris group-hover:text-mint">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </header>
 
       <nav
-        aria-label="Page sections"
+        aria-label="Page progress"
         className="fixed right-4 top-1/2 z-40 hidden -translate-y-1/2 xl:block"
       >
         <ul className="flex flex-col items-end gap-1">
@@ -69,7 +87,7 @@ export function LandingNav({ onCreateNew }: { onCreateNew: () => void }) {
                 aria-current={active === id ? "true" : undefined}
                 className="group flex items-center justify-end gap-3 p-2"
               >
-                <span className="pointer-events-none rounded-full border border-line bg-panel px-3 py-1 text-xs opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">
+                <span className="pointer-events-none whitespace-nowrap rounded-full border border-line bg-panel px-3 py-1 text-xs opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">
                   {label}
                 </span>
                 <span

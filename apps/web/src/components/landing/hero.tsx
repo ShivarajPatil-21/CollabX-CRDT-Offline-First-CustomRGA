@@ -58,7 +58,7 @@ export function Hero({
   const [joining, setJoining] = useState(false);
 
   return (
-    <section className="relative px-4 pb-14 pt-20 text-center sm:pt-28">
+    <section className="relative px-4 pb-14 pt-64 text-center sm:pt-52 lg:pt-44">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute left-1/2 top-0 h-[420px] w-[720px] -translate-x-1/2 rounded-full bg-iris/25 blur-[120px]"

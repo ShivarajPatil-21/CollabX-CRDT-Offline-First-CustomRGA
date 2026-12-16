@@ -40,11 +40,11 @@ const STEPS = [
   },
 ];
 
-export function HowItWorks() {
+export function Logic() {
   return (
-    <section id="how" className="mx-auto max-w-5xl scroll-mt-24 px-4 py-20">
+    <section id="logic" className="mx-auto max-w-5xl scroll-mt-24 px-4 py-20">
       <h2 className="text-center text-3xl font-semibold tracking-tight sm:text-4xl">
-        How it works
+        The logic
       </h2>
 
       <ol className="mt-12 grid gap-5 md:grid-cols-3">

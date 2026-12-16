@@ -7,12 +7,53 @@ import QuillCursors from "quill-cursors";
 import "quill/dist/quill.snow.css";
 import "quill-cursors/css";
 import type { DocumentClient, RemotePresence } from "@/lib/documentClient";
-import { deltaToEdits, type QuillDelta } from "@/lib/deltaToEdits";
+import type { QuillDelta } from "@/lib/deltaToEdits";
+import { EDITOR_FORMATS } from "@/lib/formats";
 
 Quill.register("modules/cursors", QuillCursors);
 
 interface EditorProps {
   client: DocumentClient;
+  onReady: (quill: Quill | null) => void;
+}
+
+// Colours that stay readable on the dark page.
+const TEXT_COLORS = [false, "#8b6cff", "#4ee6b8", "#ff8fa3", "#ffd166", "#7cc4ff"];
+const HIGHLIGHTS = [false, "#46368a", "#14594a", "#6e2c3b", "#6b541b", "#1f4a6e"];
+
+const TOOLBAR = [
+  [{ header: [1, 2, 3, false] }],
+  ["bold", "italic", "underline", "strike"],
+  [{ color: TEXT_COLORS }, { background: HIGHLIGHTS }],
+  [{ list: "ordered" }, { list: "bullet" }, { list: "check" }],
+  ["blockquote", "code-block", "link"],
+  [{ align: [] }],
+  ["clean"],
+];
+
+// "# " and "> " at the start of a line. Quill already handles the list ones.
+function blockShortcut(
+  prefix: RegExp,
+  format: string,
+  value: (typed: string) => number | boolean,
+) {
+  return {
+    key: " ",
+    collapsed: true,
+    format: { "code-block": false },
+    prefix,
+    handler(
+      this: { quill: Quill },
+      range: { index: number },
+      context: { prefix: string },
+    ) {
+      const start = range.index - context.prefix.length;
+      this.quill.deleteText(start, context.prefix.length, "user");
+      this.quill.formatLine(start, 1, format, value(context.prefix), "user");
+      this.quill.setSelection(start, 0, "silent");
+      return false;
+    },
+  };
 }
 
 function toQuillRange(
@@ -26,7 +67,7 @@ function toQuillRange(
   return { index, length };
 }
 
-export function Editor({ client }: EditorProps) {
+export function Editor({ client, onReady }: EditorProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -41,9 +82,18 @@ export function Editor({ client }: EditorProps) {
     const quill = new Quill(editorEl, {
       theme: "snow",
       placeholder: "Start writing…",
+      formats: EDITOR_FORMATS,
       modules: {
         cursors: true,
-        toolbar: [["bold", "italic", "underline", "strike"], ["clean"]],
+        toolbar: TOOLBAR,
+        // Undo only your own edits, adjusted for what others change.
+        history: { userOnly: true },
+        keyboard: {
+          bindings: {
+            heading: blockShortcut(/^#{1,3}$/, "header", (typed) => typed.length),
+            quote: blockShortcut(/^>$/, "blockquote", () => true),
+          },
+        },
       },
     });
 
@@ -106,7 +156,7 @@ export function Editor({ client }: EditorProps) {
     ) => {
 
       if (source !== "user") return;
-      client.applyLocalEdits(deltaToEdits(delta));
+      client.applyEditorDelta(delta);
     };
     quill.on("text-change", handleTextChange);
 
@@ -136,25 +186,27 @@ export function Editor({ client }: EditorProps) {
       const diff = currentDelta.diff(nextDelta);
 
       if (diff.ops.length > 0) {
-        quill.updateContents(diff, "silent");
+        quill.updateContents(diff, "api");
       }
 
       syncCursors();
     });
 
     syncCursors();
+    onReady(quill);
 
     return () => {
+      onReady(null);
       quill.off("text-change", handleTextChange);
       quill.off("selection-change", handleSelectionChange);
       unsubscribe();
       cursors.clearCursors();
       container.innerHTML = "";
     };
-  }, [client]);
+  }, [client, onReady]);
 
   return (
-    <div className="overflow-hidden rounded-3xl border border-line bg-panel transition-colors focus-within:border-iris">
+    <div className="rounded-3xl border border-line bg-panel transition-colors focus-within:border-iris">
       <div ref={containerRef} className="editor" />
     </div>
   );

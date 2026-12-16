@@ -2,11 +2,15 @@ import {
   Rga,
   opIdKeyOf,
   opIdToString,
-  type DeltaOp,
   type Op,
 } from "@collabx/crdt";
 import { parseServerMessage, type ClientMessage } from "@collabx/protocol";
-import type { Edit as LocalEdit } from "./deltaToEdits";
+import {
+  deltaToEdits,
+  toEditorContents,
+  type Edit as LocalEdit,
+  type QuillDelta,
+} from "./deltaToEdits";
 import {
   addToOutbox,
   getOrCreateReplica,
@@ -40,6 +44,8 @@ export interface DocumentClientSnapshot {
 
 const HEARTBEAT_INTERVAL_MS = 8_000;
 const MAX_RECONNECT_DELAY_MS = 10_000;
+// The server rejects messages over 2,000 operations or 1 MB.
+const OPS_PER_MESSAGE = 500;
 
 const EMPTY_SNAPSHOT: DocumentClientSnapshot = {
   connectionState: "connecting",
@@ -188,6 +194,13 @@ export class DocumentClient {
     }
   }
 
+  private sendOps(ops: Op[]): void {
+    for (let start = 0; start < ops.length; start += OPS_PER_MESSAGE) {
+      const batch = ops.slice(start, start + OPS_PER_MESSAGE);
+      this.send({ type: "op", docId: this.docId, ops: batch });
+    }
+  }
+
   private handleServerMessage(raw: string): void {
     let json: unknown;
 
@@ -293,8 +306,12 @@ export class DocumentClient {
     });
   }
 
-  getContentsForEditor(): DeltaOp[] {
-    return this.rga.getContentsForEditor();
+  getContentsForEditor() {
+    return toEditorContents(this.rga.getContentsForEditor());
+  }
+
+  applyEditorDelta(delta: QuillDelta): void {
+    this.applyLocalEdits(deltaToEdits(delta, this.rga.getContentsForEditor()));
   }
 
   applyLocalEdits(edits: LocalEdit[]): void {
@@ -325,7 +342,7 @@ export class DocumentClient {
       void addToOutbox(record);
     }
 
-    this.send({ type: "op", docId: this.docId, ops });
+    this.sendOps(ops);
 
     this.notify();
   }
@@ -335,7 +352,7 @@ export class DocumentClient {
     if (this.outbox.size === 0) return;
     const ops = [...this.outbox.values()].map((record) => record.op);
 
-    this.send({ type: "op", docId: this.docId, ops });
+    this.sendOps(ops);
   }
 
 

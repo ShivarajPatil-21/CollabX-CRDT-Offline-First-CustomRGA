@@ -51,19 +51,19 @@ describe("deltaToEdits", () => {
     ]);
   });
 
-  test("insert with a non-boolean attribute (e.g. color) drops just that key", () => {
+  test("insert with an unsupported attribute (e.g. font) drops just that key", () => {
     expect(
       deltaToEdits({
-        ops: [{ insert: "a", attributes: { bold: true, color: "#f00" } }],
+        ops: [{ insert: "a", attributes: { bold: true, font: "serif" } }],
       }),
     ).toEqual([
       { kind: "insert", index: 0, value: "a", attrs: { bold: true } },
     ]);
   });
 
-  test("insert with only non-boolean attributes carries no attrs at all", () => {
+  test("insert with only unsupported attributes carries no attrs at all", () => {
     expect(
-      deltaToEdits({ ops: [{ insert: "a", attributes: { color: "#f00" } }] }),
+      deltaToEdits({ ops: [{ insert: "a", attributes: { font: "serif" } }] }),
     ).toEqual([{ kind: "insert", index: 0, value: "a" }]);
   });
 

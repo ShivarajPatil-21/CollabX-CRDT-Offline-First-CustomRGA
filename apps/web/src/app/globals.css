@@ -36,7 +36,8 @@ body {
   outline-offset: 2px;
 }
 
-/* The demo panes show focus on their border instead. */
+/* These show focus on their container instead. */
+.aurora [role="search"] input:focus-visible,
 .aurora textarea:focus-visible {
   outline: none;
 }
@@ -133,6 +134,11 @@ body {
 
 
 .editor .ql-toolbar.ql-snow {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  border-radius: 1.5rem 1.5rem 0 0;
+  background: var(--color-panel);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -211,4 +217,80 @@ body {
   font-family: var(--font-body);
   font-size: 11px;
   font-weight: 600;
+}
+
+.editor .ql-snow .ql-picker {
+  color: var(--color-haze);
+}
+
+.editor .ql-snow .ql-picker-label:hover,
+.editor .ql-snow .ql-picker-label.ql-active,
+.editor .ql-snow .ql-picker-item:hover,
+.editor .ql-snow .ql-picker-item.ql-selected {
+  color: var(--color-mint);
+}
+
+.editor .ql-snow .ql-picker-label:hover .ql-stroke,
+.editor .ql-snow .ql-picker-label.ql-active .ql-stroke {
+  stroke: var(--color-mint);
+}
+
+.editor .ql-toolbar.ql-snow .ql-picker-options,
+.editor .ql-toolbar.ql-snow .ql-picker.ql-expanded .ql-picker-label {
+  border-color: var(--color-line);
+}
+
+.editor .ql-toolbar.ql-snow .ql-picker-options {
+  background: var(--color-panel);
+  border-radius: 8px;
+}
+
+.editor .ql-snow .ql-tooltip {
+  z-index: 30;
+  border-color: var(--color-line);
+  border-radius: 10px;
+  background: var(--color-panel);
+  color: var(--color-snow);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.editor .ql-snow .ql-tooltip input[type="text"] {
+  border-color: var(--color-line);
+  background: var(--color-night);
+  color: var(--color-snow);
+}
+
+.editor .ql-snow .ql-tooltip a,
+.editor .ql-snow .ql-editor a {
+  color: var(--color-mint);
+}
+
+.editor .ql-editor h1,
+.editor .ql-editor h2,
+.editor .ql-editor h3 {
+  font-family: var(--font-display), var(--font-body);
+  margin: 0.6em 0 0.2em;
+  line-height: 1.3;
+}
+
+.editor .ql-snow .ql-editor blockquote {
+  border-left: 3px solid var(--color-iris);
+  padding-left: 14px;
+  color: var(--color-haze);
+}
+
+.editor .ql-snow .ql-editor .ql-code-block-container {
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: var(--color-night);
+  padding: 10px 14px;
+}
+
+::highlight(find) {
+  background-color: rgba(139, 108, 255, 0.45);
+}
+
+::highlight(find-current) {
+  background-color: var(--color-mint);
+  color: var(--color-night);
 }

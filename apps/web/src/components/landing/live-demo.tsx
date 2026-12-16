@@ -120,7 +120,9 @@ export function LiveDemo() {
       ref={sectionRef}
       className="mx-auto max-w-4xl scroll-mt-24 px-4 pb-24"
     >
-      <h2 className="sr-only">Live demo</h2>
+      <h2 className="mb-6 text-center text-3xl font-semibold tracking-tight sm:text-4xl">
+        Live test
+      </h2>
 
       <div className="rounded-3xl border border-line bg-panel/60 p-3 sm:p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">

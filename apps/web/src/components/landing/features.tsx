@@ -4,10 +4,10 @@ export function Features() {
   return (
     <section id="features" className="mx-auto max-w-5xl scroll-mt-24 px-4 py-20">
       <h2 className="text-center text-3xl font-semibold tracking-tight sm:text-4xl">
-        What&apos;s inside
+        Features
       </h2>
 
-      <ul className="mt-12 grid gap-5 sm:grid-cols-2">
+      <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {features.map(({ title, description, icon: Icon }) => (
           <li
             key={title}
